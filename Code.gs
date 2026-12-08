@@ -1,68 +1,85 @@
 const SHEET_NAME = 'Confirmacoes';
 
-function doGet(e) {
-  const sheet = getOrCreateSheet();
-  const data = sheet.getDataRange().getValues();
-  const rows = data.slice(1).map(r => ({
-    id: String(r[0]),
-    createdAt: Number(r[1]) || Date.now(),
-    attending: r[2] === 'Sim',
-    mainName: String(r[3] || ''),
-    totalPeople: Number(r[4]) || 0,
-    allGuests: r[5] ? String(r[5]).split(' | ') : [],
-    companions: r[5] ? String(r[5]).split(' | ').slice(1) : [],
-    phone: String(r[6] || ''),
-    giftTitle: String(r[7] || ''),
-    giftAmount: Number(r[8]) || 0,
-    message: String(r[9] || '')
-  }));
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', rows }))
-    .setMimeType(ContentService.MimeType.JSON);
+// Public health check exposes no guest data.
+function doGet() {
+  return jsonResponse_({ status: 'ok' });
 }
 
+// The public endpoint accepts RSVP submissions only. Guest rows remain private
+// in the spreadsheet; there is no public list or delete operation.
 function doPost(e) {
-  const sheet = getOrCreateSheet();
-  const body = JSON.parse(e.postData.contents);
-
-  if (body.action === 'delete') {
-    const data = sheet.getDataRange().getValues();
-    for (let i = data.length - 1; i >= 1; i--) {
-      if (String(data[i][0]) === String(body.id)) {
-        sheet.deleteRow(i + 1);
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'deleted' }))
-      .setMimeType(ContentService.MimeType.JSON);
+  if (!e || !e.postData || !e.postData.contents) {
+    return jsonResponse_({ status: 'error', message: 'Missing request body' });
   }
 
-  sheet.appendRow([
-    String(body.id || Date.now()),
-    body.createdAt || Date.now(),
-    body.attending ? 'Sim' : 'Não',
-    body.mainName || '',
-    body.totalPeople || 0,
-    (body.allGuests || []).join(' | '),
-    body.phone || '',
-    body.giftTitle || '',
-    body.giftAmount || 0,
-    body.message || ''
-  ]);
+  let body;
+  try {
+    body = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return jsonResponse_({ status: 'error', message: 'Invalid JSON' });
+  }
 
-  return ContentService.createTextOutput(JSON.stringify({ status: 'saved' }))
-    .setMimeType(ContentService.MimeType.JSON);
+  const mainName = cleanText_(body.mainName, 120);
+  if (!mainName) {
+    return jsonResponse_({ status: 'error', message: 'Name is required' });
+  }
+
+  const attending = body.attending === true;
+  const allGuests = attending && Array.isArray(body.allGuests)
+    ? body.allGuests.slice(0, 10).map(name => cleanText_(name, 120)).filter(Boolean)
+    : [];
+  const totalPeople = attending ? Math.max(1, Math.min(10, allGuests.length || 1)) : 0;
+  const giftAmount = Number(body.giftAmount);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getOrCreateSheet_();
+    sheet.appendRow([
+      cleanText_(body.id, 80) || String(Date.now()),
+      Number(body.createdAt) || Date.now(),
+      attending ? 'Sim' : 'Não',
+      mainName,
+      totalPeople,
+      allGuests.join(' | '),
+      cleanText_(body.phone, 40),
+      cleanText_(body.giftTitle, 160),
+      Number.isFinite(giftAmount) && giftAmount > 0 ? giftAmount : 0,
+      cleanText_(body.message, 500)
+    ].map(safeCell_));
+  } finally {
+    lock.releaseLock();
+  }
+
+  return jsonResponse_({ status: 'saved' });
 }
 
-function getOrCreateSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+function getOrCreateSheet_() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = spreadsheet.getSheetByName(SHEET_NAME);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
+    sheet = spreadsheet.insertSheet(SHEET_NAME);
     sheet.appendRow([
       'ID', 'Timestamp', 'Vai?', 'Nome Principal', 'Qtd Pessoas',
-      'Todos os Nomes', 'Telefone', 'Presente Escolhido', 'Valor Sugerido (R$)', 'Recado'
+      'Todos os Nomes', 'Telefone', 'Presente Escolhido',
+      'Valor Sugerido (R$)', 'Recado'
     ]);
     sheet.getRange('1:1').setFontWeight('bold');
   }
   return sheet;
+}
+
+function cleanText_(value, maxLength) {
+  return String(value == null ? '' : value).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLength);
+}
+
+function safeCell_(value) {
+  const text = String(value == null ? '' : value);
+  return /^[=+@\-]/.test(text) ? "'" + text : text;
+}
+
+function jsonResponse_(data) {
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
