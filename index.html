@@ -356,11 +356,12 @@
         <!-- Cotas divertidas em seletor compacto -->
         <div class="max-w-xl mx-auto space-y-2">
           <label for="gift-options-select" class="block text-xs font-bold uppercase tracking-wider text-charcoal">
-            Escolha sua cota favorita <span class="font-normal normal-case text-muted">(se quiser)</span>
+            Escolha uma cota para revelar o PIX <span class="font-normal normal-case text-muted">(se quiser)</span>
           </label>
           <div class="relative">
             <select id="gift-options-select" onchange="selectGiftOption(this.value)"
               class="w-full appearance-none px-4 py-3 pr-11 rounded-xl bg-white border border-gold/40 text-charcoal font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold">
+              <option value="" selected disabled>🔒 Escolha seu presente favorito para desbloquear</option>
               <optgroup label="Paz & diplomacia conjugal">
                 <option value="Fundo oficial do 'Sim, amor, você tem razão'" data-description="Patrocínio direto para a paz eterna do casal e para os debates encerrados com um beijo.">🕊️ Fundo oficial do “Sim, amor, você tem razão”</option>
                 <option value="Seguro contra esquecimento de datas" data-description="Uma reserva estratégica para flores, chocolates e aquele clássico ‘eu ia fazer uma surpresa’.">📅 Seguro contra esquecimento de datas</option>
@@ -389,30 +390,15 @@
             <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-gold" aria-hidden="true">⌄</span>
           </div>
           <p id="gift-option-description" class="min-h-10 rounded-xl bg-goldLight/50 px-4 py-3 text-xs leading-relaxed text-muted" aria-live="polite">
-            Patrocínio direto para a paz eterna do casal e para os debates encerrados com um beijo.
+            A cota é só uma brincadeira: ela não define o valor. Se quiser presentear, mande quanto quiser, sem valor mínimo. O presente é opcional.
           </p>
         </div>
 
-        <!-- Valor Sugerido pela Própria Pessoa + Dados do PIX -->
-        <div class="bg-ivory rounded-2xl p-5 border border-gold/30 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-            <div>
-              <label for="gift-custom-amount" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">
-                Valor que deseja presentear (R$)
-              </label>
-              <input type="number" id="gift-custom-amount" min="1" step="any" placeholder="Ex: 100,00 (valor livre)"
-                class="w-full px-4 py-3 rounded-xl bg-white border border-stone-200 text-charcoal font-semibold text-base focus:outline-none focus:border-gold" />
-            </div>
-
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setSuggestedGiftValue(50)" class="px-3 py-2 rounded-xl bg-white border border-gold/30 text-xs font-semibold text-charcoal hover:bg-goldLight">R$ 50</button>
-              <button type="button" onclick="setSuggestedGiftValue(100)" class="px-3 py-2 rounded-xl bg-white border border-gold/30 text-xs font-semibold text-charcoal hover:bg-goldLight">R$ 100</button>
-              <button type="button" onclick="setSuggestedGiftValue(200)" class="px-3 py-2 rounded-xl bg-white border border-gold/30 text-xs font-semibold text-charcoal hover:bg-goldLight">R$ 200</button>
-              <button type="button" onclick="setSuggestedGiftValue(300)" class="px-3 py-2 rounded-xl bg-white border border-gold/30 text-xs font-semibold text-charcoal hover:bg-goldLight">R$ 300</button>
-            </div>
-          </div>
-
-          <!-- Caixa PIX Oficial -->
+        <!-- PIX aparece depois da escolha, sem valor fixo -->
+        <div id="pix-unlocked-card" class="hidden bg-ivory rounded-2xl p-5 border border-gold/40 space-y-4" aria-live="polite">
+          <p id="pix-unlocked-message" class="text-sm text-center text-charcoal font-medium">
+            🔓 PIX desbloqueado! A cota é só a brincadeira: envie qualquer valor, sem mínimo. Ou não envie nada; sua presença já é especial.
+          </p>
           <div class="bg-white rounded-2xl p-4 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="text-[11px] font-bold uppercase tracking-widest text-gold">Chave PIX Oficial (E-mail)</div>
@@ -428,10 +414,6 @@
               <span>Copiar Chave PIX</span>
             </button>
           </div>
-
-          <p class="text-[11px] text-center text-muted">
-            O presente é totalmente opcional — sua presença no Salão Taperão já é o nosso maior presente!
-          </p>
         </div>
       </div>
     </section>
@@ -464,7 +446,6 @@
       scriptUrl: DEFAULT_APPS_SCRIPT_URL,
     };
     let isAttending = true;
-    let selectedGiftTitle = "Fundo oficial do 'Sim, amor, você tem razão'";
 
     lucide.createIcons();
 
@@ -484,13 +465,10 @@
     }
 
     function selectGiftOption(title) {
-      selectedGiftTitle = title;
       const selectedOption = document.querySelector('#gift-options-select option:checked');
-      document.getElementById('gift-option-description').textContent = selectedOption?.dataset.description || '';
-    }
-
-    function setSuggestedGiftValue(val) {
-      document.getElementById('gift-custom-amount').value = val;
+      document.getElementById('gift-option-description').textContent = selectedOption?.dataset.description || 'A cota é só uma brincadeira: ela não define o valor. Se quiser presentear, mande quanto quiser, sem valor mínimo. O presente é opcional.';
+      const pixCard = document.getElementById('pix-unlocked-card');
+      pixCard.classList.toggle('hidden', !title);
     }
 
     function copyPixKey() {
@@ -580,7 +558,6 @@
       const mainName = document.getElementById('guest-main-name').value.trim();
       const phone = document.getElementById('guest-phone').value.trim();
       const message = document.getElementById('guest-message').value.trim();
-      const giftAmount = Number(document.getElementById('gift-custom-amount').value) || 0;
       if (!mainName) return;
       let companions = [];
       let allGuests = [mainName];
@@ -605,7 +582,7 @@
       const payload = {
         id: String(Date.now()), attending: isAttending, mainName, companions,
         allGuests: isAttending ? allGuests : [], totalPeople, phone, message,
-        giftTitle: giftAmount > 0 ? selectedGiftTitle : '', giftAmount, createdAt: Date.now()
+        giftTitle: '', giftAmount: 0, createdAt: Date.now()
       };
       try {
         await fetch(eventConfig.scriptUrl, {
