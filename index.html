@@ -353,51 +353,44 @@
           </p>
         </div>
 
-        <!-- Opções Divertidas de Presente -->
-        <div id="gift-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" onclick="selectGiftOption(this, 'Spa para a noiva enquanto o noivo joga videogame')"
-            class="gift-option-btn p-4 rounded-2xl border-2 border-gold bg-goldLight/50 text-left transition-all hover:border-gold">
-            <div class="flex items-start gap-3">
-              <span class="text-2xl">🧖‍♀️🎮</span>
-              <div>
-                <div class="font-semibold text-sm text-charcoal">Spa para a noiva enquanto o noivo joga videogame</div>
-                <div class="text-xs text-muted mt-0.5">Garante 100% de harmonia no primeiro mês de casados</div>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" onclick="selectGiftOption(this, 'Fundo oficial do Sim, amor, você tem razão')"
-            class="gift-option-btn p-4 rounded-2xl border-2 border-stone-200 bg-white text-left transition-all hover:border-roseSoft">
-            <div class="flex items-start gap-3">
-              <span class="text-2xl">🕊️💐</span>
-              <div>
-                <div class="font-semibold text-sm text-charcoal">Fundo oficial do &ldquo;Sim, amor, você tem razão&rdquo;</div>
-                <div class="text-xs text-muted mt-0.5">Patrocínio direto para a paz eterna do casal</div>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" onclick="selectGiftOption(this, 'Patrocínio para a primeira viagem sem pensar em boletos')"
-            class="gift-option-btn p-4 rounded-2xl border-2 border-stone-200 bg-white text-left transition-all hover:border-roseSoft">
-            <div class="flex items-start gap-3">
-              <span class="text-2xl">✈️🥂</span>
-              <div>
-                <div class="font-semibold text-sm text-charcoal">Primeira viagem sem pensar em boletos</div>
-                <div class="text-xs text-muted mt-0.5">Combustível, drinks e passeios da lua de mel</div>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" onclick="selectGiftOption(this, 'Taxa de sobrevivência para o noivo não esquecer datas')"
-            class="gift-option-btn p-4 rounded-2xl border-2 border-stone-200 bg-white text-left transition-all hover:border-roseSoft">
-            <div class="flex items-start gap-3">
-              <span class="text-2xl">📅🍫</span>
-              <div>
-                <div class="font-semibold text-sm text-charcoal">Seguro contra esquecimento de datas</div>
-                <div class="text-xs text-muted mt-0.5">Reserva de emergência para flores e chocolates</div>
-              </div>
-            </div>
-          </button>
+        <!-- Cotas divertidas em seletor compacto -->
+        <div class="max-w-xl mx-auto space-y-2">
+          <label for="gift-options-select" class="block text-xs font-bold uppercase tracking-wider text-charcoal">
+            Escolha sua cota favorita <span class="font-normal normal-case text-muted">(se quiser)</span>
+          </label>
+          <div class="relative">
+            <select id="gift-options-select" onchange="selectGiftOption(this.value)"
+              class="w-full appearance-none px-4 py-3 pr-11 rounded-xl bg-white border border-gold/40 text-charcoal font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold">
+              <optgroup label="Paz & diplomacia conjugal">
+                <option value="Fundo oficial do 'Sim, amor, você tem razão'" data-description="Patrocínio direto para a paz eterna do casal e para os debates encerrados com um beijo.">🕊️ Fundo oficial do “Sim, amor, você tem razão”</option>
+                <option value="Seguro contra esquecimento de datas" data-description="Uma reserva estratégica para flores, chocolates e aquele clássico ‘eu ia fazer uma surpresa’.">📅 Seguro contra esquecimento de datas</option>
+                <option value="Vale domingo de sofá sem culpa" data-description="Inclui roupa confortável, cobertor e nenhuma obrigação de explicar o descanso.">🛋️ Vale domingo de sofá sem culpa</option>
+                <option value="Rodízio oficial do controle remoto" data-description="Hoje escolhe um; amanhã escolhe o outro. A Constituição do sofá agradece.">📺 Rodízio oficial do controle remoto</option>
+                <option value="Curso intensivo: o que vamos jantar?" data-description="Meta do curso: chegar a uma resposta antes de abrir o aplicativo de delivery pela quinta vez.">🍽️ Curso intensivo: “o que vamos jantar?”</option>
+                <option value="Fundo anti-tanto-faz para escolher o filme" data-description="Ajuda o casal a escolher um filme sem assistir a três trailers e dormir antes do começo.">🎬 Fundo anti-“tanto faz” para escolher o filme</option>
+              </optgroup>
+              <optgroup label="Mimos, comida & reconciliações preventivas">
+                <option value="Spa para a noiva durante a maratona gamer do noivo" data-description="Um mimo para ela relaxar enquanto ele diz ‘só mais uma partida’ pela terceira vez.">🧖‍♀️ Spa para a noiva durante a maratona gamer do noivo</option>
+                <option value="Pizza oficial da reconciliação preventiva" data-description="Nem precisa ter briga: queijo derretido também trabalha pela harmonia conjugal.">🍕 Pizza oficial da reconciliação preventiva</option>
+                <option value="Fundo da sobremesa extra" data-description="Porque depois do ‘sim’ a resposta para ‘vamos dividir?’ pode ser ‘vamos pedir duas’.">🍰 Fundo da sobremesa extra</option>
+                <option value="Chocolate de emergência sem justificativa" data-description="Estoque preventivo para dias longos, reuniões chatas e vontade de chocolate — sem interrogatório.">🍫 Chocolate de emergência sem justificativa</option>
+                <option value="Delivery da noite em que ninguém cozinha" data-description="Uma folga para o fogão e um abraço para quem perguntar ‘mas tem comida em casa?’.">🛵 Delivery da noite em que ninguém cozinha</option>
+                <option value="Flores fora do calendário comercial" data-description="Para provar que romance também aparece numa terça-feira aleatória, sem alerta no celular.">💐 Flores fora do calendário comercial</option>
+                <option value="Cafuné com hora extra" data-description="Contribuição destinada a carinho sem pressa e sem cobrança de produtividade.">💆 Cafuné com hora extra</option>
+              </optgroup>
+              <optgroup label="Operação lua de mel">
+                <option value="Combustível da fuga romântica" data-description="Ajuda a levar o casal para passear — com o GPS dando palpites e ninguém dizendo ‘eu avisei’. ">⛽ Combustível da fuga romântica</option>
+                <option value="Brinde à lua de mel" data-description="Um tim-tim pela viagem, pelas lembranças e pela hidratação entre um passeio e outro.">🥂 Brinde à lua de mel</option>
+                <option value="Passeio surpresa sem planilha" data-description="Uma aventura com roteiro flexível: no máximo dois prints de pesquisa e uma parada para café.">🗺️ Passeio surpresa sem planilha</option>
+                <option value="Taxa de bagagem: cabe mais uma lembrança" data-description="Ajuda a trazer uma lembrancinha e a negociar espaço na mala na volta.">🧳 Taxa de bagagem: cabe mais uma lembrança</option>
+                <option value="Fundo anti-boletos da primeira viagem" data-description="Para a lua de mel ter mais passeio e menos conversa sobre vencimento.">✈️ Fundo anti-boletos da primeira viagem</option>
+              </optgroup>
+            </select>
+            <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-gold" aria-hidden="true">⌄</span>
+          </div>
+          <p id="gift-option-description" class="min-h-10 rounded-xl bg-goldLight/50 px-4 py-3 text-xs leading-relaxed text-muted" aria-live="polite">
+            Patrocínio direto para a paz eterna do casal e para os debates encerrados com um beijo.
+          </p>
         </div>
 
         <!-- Valor Sugerido pela Própria Pessoa + Dados do PIX -->
@@ -471,7 +464,7 @@
       scriptUrl: DEFAULT_APPS_SCRIPT_URL,
     };
     let isAttending = true;
-    let selectedGiftTitle = "Spa para a noiva enquanto o noivo joga videogame";
+    let selectedGiftTitle = "Fundo oficial do 'Sim, amor, você tem razão'";
 
     lucide.createIcons();
 
@@ -490,12 +483,10 @@
       document.getElementById('gift-section').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function selectGiftOption(btn, title) {
+    function selectGiftOption(title) {
       selectedGiftTitle = title;
-      document.querySelectorAll('.gift-option-btn').forEach(el => {
-        el.className = "gift-option-btn p-4 rounded-2xl border-2 border-stone-200 bg-white text-left transition-all hover:border-roseSoft";
-      });
-      btn.className = "gift-option-btn p-4 rounded-2xl border-2 border-gold bg-goldLight/50 text-left transition-all hover:border-gold";
+      const selectedOption = document.querySelector('#gift-options-select option:checked');
+      document.getElementById('gift-option-description').textContent = selectedOption?.dataset.description || '';
     }
 
     function setSuggestedGiftValue(val) {
